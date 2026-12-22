@@ -604,7 +604,7 @@ panels.Chord = function()
                       function() return "Built from the scale itself, so it is always in key" end)
     if d then st.dia = d; touched() end
   else
-    local shown, n = {}, 0
+    local n = 0
     for i, ch in ipairs(E.CHORDS) do
       if ch.fam == st.family then
         n = n + 1
