@@ -32,6 +32,14 @@
         <source file="sb_midi.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/6466da693eed6f46d422ff568bfce0eb7bc201f5/reascripts/sb_midi.lua</source>
         <source file="sb_place.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/6466da693eed6f46d422ff568bfce0eb7bc201f5/reascripts/sb_place.lua</source>
       </version>
+      <version name="2.6" author="kallums" time="2026-12-22T19:47:50Z">
+        <changelog><![CDATA[Themes: View → Theme shows the window in any of Kalibre's eleven colour themes. A button's colours now ease (Fades in the same menu turns them off). No line under a chosen button: its colour says it's chosen.]]></changelog>
+        <source main="main" file="Starting Blocks.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/Starting%20Blocks.lua</source>
+        <source file="sb_engine.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/sb_engine.lua</source>
+        <source file="sb_midi.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/sb_midi.lua</source>
+        <source file="sb_place.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/sb_place.lua</source>
+        <source file="sb_look.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/sb_look.lua</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard Starting Blocks\par
 A catalogue of the smallest useful pieces of music - chords, arpeggios, runs, melodic steps, leaps and held notes - that you pick by key, scale and scale degree and drop into a REAPER project.\par
