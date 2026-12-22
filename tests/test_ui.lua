@@ -409,7 +409,7 @@ reaper = {
   RefreshToolbar2 = function() end,
   time_precise = function() return now end,
 
-  GetExtState = function(s, k) return extstate[s .. ":" .. k] or "" end,
+  GetExtState = function(s, k) return extstate[s .. ":" .. k] or (k == "look" and "fades=0" or "") end,   -- fades are test_look's
   -- string GetOS(): "Win32", "Win64", "OSX32", "OSX64", "macOS-arm64", or "Other"
   GetOS = function() return "macOS-arm64" end,
   SetExtState = function(s, k, v) extstate[s .. ":" .. k] = v end,

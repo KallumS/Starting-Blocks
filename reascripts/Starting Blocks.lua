@@ -10,11 +10,12 @@
  *                 Needs ReaImGui, from the ReaTeam Extensions repository.
  * Author:         Kallum Shah
  * Links:          https://github.com/KallumS/Starting-Blocks
- * Version:        2.5
+ * Version:        2.6
  * Provides:
  *   sb_engine.lua
  *   sb_midi.lua
  *   sb_place.lua
+ *   sb_look.lua
 --]]
 
 local TITLE   = "Starting Blocks"
@@ -35,6 +36,8 @@ end
 local ImGui = dofile(imgui_path)("0.9")
 
 local HERE = ({ reaper.get_action_context() })[2]:match("^(.*[/\\])")
+local Look = dofile(HERE .. "sb_look.lua")
+ImGui = Look.dress(ImGui)   -- every colour in the chosen theme
 local E     = dofile(HERE .. "sb_engine.lua")
 local Midi  = dofile(HERE .. "sb_midi.lua")
 local Place = dofile(HERE .. "sb_place.lua")
@@ -217,6 +220,9 @@ local SAVED = { "root", "scale", "degree", "cat", "family", "dia", "chord",
                 "octaves", "repeats", "bars", "gate", "chop",
                 "interval", "melDir", "shape", "baseOct" }
 
+-- The theme and the fades, kept apart from the music's own settings.
+local function saveLook() reaper.SetExtState(SECTION, "look", Look.text(), true) end
+
 local function saveState()
   local out = {}
   for _, k in ipairs(SAVED) do out[#out + 1] = k .. "=" .. tostring(st[k]) end
@@ -225,6 +231,7 @@ local function saveState()
 end
 
 local function loadState()
+  Look.read(reaper.GetExtState(SECTION, "look"))
   -- The window's own preference, clamped by setTextSize.
   setTextSize((reaper.GetExtState(SECTION, "view") or ""):match("textSize=([%-%d%.]+)"))
   local blob = reaper.GetExtState(SECTION, "state")
@@ -281,23 +288,11 @@ end
 -- Either way the text on it goes to INK: both are far lighter than the chrome,
 -- so the window's own light text would vanish on them.
 local function pick(label, selected, width)
-  local pushed = 1
-  if selected then
-    ImGui.PushStyleColor(ctx, ImGui.Col_Button, SELECTED)
-    ImGui.PushStyleColor(ctx, ImGui.Col_ButtonHovered, shade(SELECTED, 0.18))
-    ImGui.PushStyleColor(ctx, ImGui.Col_ButtonActive, shade(SELECTED, -0.18))
-    pushed = 4
-  end
+  if selected then Look.button(ImGui, ctx, label, SELECTED, shade(SELECTED, 0.18), shade(SELECTED, -0.18))
+  else Look.button(ImGui, ctx, label) end
   ImGui.PushStyleColor(ctx, ImGui.Col_Text, INK)
   local hit = ImGui.Button(ctx, label, fit(label, width), 0)
-  ImGui.PopStyleColor(ctx, pushed)
-  -- Not colour alone: a chosen button also carries a bar under its label.
-  if selected then
-    local x1 = ImGui.GetItemRectMin(ctx)
-    local x2, y2 = ImGui.GetItemRectMax(ctx)
-    ImGui.DrawList_AddRectFilled(ImGui.GetWindowDrawList(ctx),
-                                 x1 + px(8), y2 - px(5), x2 - px(8), y2 - px(3), INK)
-  end
+  ImGui.PopStyleColor(ctx, 4)
   return hit
 end
 
@@ -828,6 +823,7 @@ local function menuBar()
     if ImGui.MenuItem(ctx, "Smaller Text", SHORTCUT_KEY .. "+-", false, ui.textSize > 1) then
       setTextSize(ui.textSize - 1)
     end
+    if Look.menu(ImGui, ctx) then saveLook() end
     ImGui.EndMenu(ctx)
   end
   ImGui.EndMenuBar(ctx)
