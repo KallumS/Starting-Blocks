@@ -175,6 +175,12 @@ The window follows Apple's design guidelines for Mac apps
 - **View → Text Size** makes everything bigger, up to twice the size: 100%,
   125%, 150% or 200%. **Cmd+=** and **Cmd+-** (Ctrl on Windows) do the same,
   and **Cmd+0** goes back to 100%. It remembers your choice.
+- **View → Theme**: the window in any of Kalibre's eleven colour themes:
+  Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
+  Porcelain (the light one), Cobalt Flare, Emerald Glow, Ember Gold,
+  Frostbite, Copper Tide and Plum Gold.
+- A button's colours pass from one to the other when it's chosen or pointed
+  at, instead of jumping. **Fades** in the same menu turns them off.
 - **The keyboard alone works.** Press **Tab** or an arrow key and a white
   ring appears round a control; Tab and the arrows move it, and **Space** or
   **Return** clicks. **Esc** lets go of the ring (or closes the menu) first;
@@ -185,8 +191,7 @@ The window follows Apple's design guidelines for Mac apps
   control the keyboard is on as well as the one under the pointer.
 - **The window's title names the block** you are looking at.
 - **Messages appear at the top** and stay until you click **Dismiss**.
-- A chosen button is yellow **and** has a dark bar under its name, so it
-  doesn't depend on seeing colour.
+- A chosen button is yellow, or its theme's own bright colour.
 
 ## Checking it
 

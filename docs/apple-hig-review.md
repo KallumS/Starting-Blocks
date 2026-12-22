@@ -19,7 +19,7 @@ so rather than counting it as met.
 | **Typography: default size** | ReaImGui's own font. | The system's sans-serif at 13 points, the Mac's default text size. |
 | **Accessibility: control size and spacing** | Buttons 19 points tall, 8 apart. | 28 points tall (Apple's Mac default) with 12 between them. |
 | **Accessibility, Dark Mode: contrast** | Secondary text 4.7:1, warnings 3.4:1. | Every line of text is at least 7:1, the target for small text in a dark window: secondary text `#B0B6C0` (7.4:1), warnings `#FF9E96` (7.6:1). The house red is no longer used for words. |
-| **Accessibility, Color: more than colour alone** | A chosen button was shown only by being yellow. | It also has a dark bar under its label. |
+| **Accessibility, Color: more than colour alone** | A chosen button was shown only by being yellow. | It also had a dark bar under its label until 2026-12-22, when the musician chose to have it told by its colour (0011). |
 | **Layout: nothing important at the bottom of a window** | The message line came last, under Insert, Export and Audition. | It sits at the top, above step 1. |
 | **Accessibility: avoid time-boxed elements** | (Messages stayed, but could not be cleared.) | A message stays until **Dismiss**, or a newer one replaces it. |
 
@@ -72,7 +72,7 @@ measured; sizes are points at 100%.
 | Guideline | Verdict |
 | --- | --- |
 | Accessibility: familiar, consistent interaction (ACC-01, ACC-32) | Met: click, Return/Space, Tab, Esc behave as in the sister windows. |
-| Accessibility: never one channel only (ACC-02, ACC-15, COL-08) | Met: chosen buttons have the ink bar; a warning's words say it is one; the notes are one colour. |
+| Accessibility: never one channel only (ACC-02, ACC-15, COL-08) | Met but for a chosen button, told by its colour by choice (0011); a warning's words say it is one; the notes are one colour. |
 | Accessibility: text to 200%, icons grow with it (ACC-06, ACC-07, TYP-17) | **Fixed now**: the roll, its lines and the playhead now grow with Text Size too (they were fixed pixels). |
 | Accessibility, Typography: 13 pt, nothing under 10 pt (ACC-08, TYP-01) | Met: every word is 13 pt at 100%. |
 | Typography: no light weights, few faces, no SF bundled (ACC-09, TYP-03, TYP-05, TYP-08) | Met: the system sans-serif, regular. |

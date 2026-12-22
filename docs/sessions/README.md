@@ -18,3 +18,4 @@ happened on a given day, read these.
 | [2026-10-15](2026-10-15-apple-hig.md) | The rest of Apple's HIG Foundations. |
 | [2026-10-21](2026-10-21-hig-final-sweep.md) | The final sweep of Apple's HIG Foundations (2.5). |
 | [2026-10-24](2026-10-24-plugin.md) | VST3 and CLAP plugins: the window script on a stand-in for ReaImGui. |
+| [2026-12-22](2026-12-22.md) | The window in eleven themes, what changes fades, and no bar under a chosen button, brought from Kalibre. |

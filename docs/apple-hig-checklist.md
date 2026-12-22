@@ -20,7 +20,7 @@ Reduce Motion or Transparency (as system settings), the system appearance, SF Sy
 **Tags**
 
 - **IMPL**: this can be done in a custom-drawn window.
-- **IMPL (covered)**: the house list already covers it (7:1 text, Text Size 100–200%, 28 pt controls 12 apart, Tab focus ring, ink bar, message at top until dismissed, Reduce Motion, Apple writing style).
+- **IMPL (covered)**: the house list already covers it (7:1 text, Text Size 100–200%, 28 pt controls 12 apart, Tab focus ring, message at top until dismissed, Reduce Motion, Apple writing style).
 - **IMPL (analog)**: the guideline is written for another platform or API, but the same idea works here.
 - **JUCE-ONLY**: only the JUCE plugin, or its Standalone app, can do it.
 - **NOT-POSSIBLE**: the host or API cannot do it. The reason is given.
@@ -501,7 +501,7 @@ Music notation and piano rolls run left to right in every locale.
 
 ## Likely gaps
 
-These are IMPLEMENTABLE items beyond the covered list: 7:1 text, Text Size 100–200%, 28 pt controls 12 apart, Tab focus ring, ink bar, message at top, Reduce Motion, Apple writing style.
+These are IMPLEMENTABLE items beyond the covered list: 7:1 text, Text Size 100–200%, 28 pt controls 12 apart, Tab focus ring, message at top, Reduce Motion, Apple writing style.
 
 **Sizes and targets**
 

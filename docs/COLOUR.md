@@ -180,3 +180,11 @@ grab is `#6D7581` (3.6:1 on its track) and so are the roll's bar lines (4.0:1 on
 `#111419`; `#3A404A` was 1.8:1). The beat lines between them stay `#1E2228`, a
 faint guide. ImGui's own blue no longer appears: a menu item under the pointer
 is `#3A404A` (its words 8:1) and the resize corner is grey.
+
+## In another theme
+
+The values here are the first theme's, Midnight Yellow. In the other ten (View
+→ Theme, 0011) each one is turned to the theme's as it's drawn: a grey along
+the theme's ramp by its lightness, the yellow to the theme's accent, any other
+colour keeping its hue. Write new colours from this page; the theme does the
+rest.
