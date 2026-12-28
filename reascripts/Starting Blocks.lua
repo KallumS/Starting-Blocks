@@ -10,7 +10,7 @@
  *                 Needs ReaImGui, from the ReaTeam Extensions repository.
  * Author:         Kallum Shah
  * Links:          https://github.com/KallumS/Starting-Blocks
- * Version:        2.6
+ * Version:        2.7
  * Provides:
  *   sb_engine.lua
  *   sb_midi.lua
