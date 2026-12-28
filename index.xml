@@ -40,6 +40,14 @@
         <source file="sb_place.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/sb_place.lua</source>
         <source file="sb_look.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/22c7fa2c4c48b321294d200ee51629d06e60874a/reascripts/sb_look.lua</source>
       </version>
+      <version name="2.7" author="kallums" time="2026-12-28T16:34:51Z">
+        <changelog><![CDATA[Twenty-one themes to choose from: ten new, and the earlier ones further apart, each with its own colour of button. Every word still reads clearly in all of them.]]></changelog>
+        <source main="main" file="Starting Blocks.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/4cb866109e7ec271fd001216e5b79d2b73e2637c/reascripts/Starting%20Blocks.lua</source>
+        <source file="sb_engine.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/4cb866109e7ec271fd001216e5b79d2b73e2637c/reascripts/sb_engine.lua</source>
+        <source file="sb_midi.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/4cb866109e7ec271fd001216e5b79d2b73e2637c/reascripts/sb_midi.lua</source>
+        <source file="sb_place.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/4cb866109e7ec271fd001216e5b79d2b73e2637c/reascripts/sb_place.lua</source>
+        <source file="sb_look.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/4cb866109e7ec271fd001216e5b79d2b73e2637c/reascripts/sb_look.lua</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard Starting Blocks\par
 A catalogue of the smallest useful pieces of music - chords, arpeggios, runs, melodic steps, leaps and held notes - that you pick by key, scale and scale degree and drop into a REAPER project.\par
