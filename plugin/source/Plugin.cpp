@@ -141,8 +141,9 @@ void Processor::play(Voices &vs, double from, double to, double spb, int sample0
 void Processor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midi)
 {
     const int n = buffer.getNumSamples();
-    juce::MidiBuffer out;
-    out.addEvents(midi, 0, n, 0);              // what comes in still goes on
+    // What comes in still goes on, and the block's notes are added to it where
+    // it is. A second buffer here would take memory on the audio thread.
+    juce::MidiBuffer &out = midi;
 
     double bpm = 120;
     bool playing = false;
@@ -210,7 +211,6 @@ void Processor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer 
         releaseAll(m_auditionVoices, 0, out);
     }
 
-    midi.swapWith(out);
     juce::ignoreUnused(buffer);                 // the audio itself passes through untouched
 }
 
