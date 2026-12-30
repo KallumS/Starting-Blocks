@@ -13,7 +13,8 @@ the project. ReaImGui for the window.
 
 | | |
 | --- | --- |
-| `reascripts/Starting Blocks.lua` | The window and the wiring. ReaImGui lives only here. |
+| `reascripts/Starting Blocks.lua` | The script people run: its name, and the piano roll. |
+| `reascripts/sb_window.lua` | The window and the wiring, shared with Notation (0013). ReaImGui lives only in these two. |
 | `reascripts/sb_engine.lua` | The music. **No `reaper.` and no `ImGui.` in this file, ever.** |
 | `reascripts/sb_midi.lua` | The MIDI file writer. Pure. |
 | `reascripts/sb_place.lua` | Everything that touches REAPER. |
@@ -197,6 +198,23 @@ shrinks `E.MAX_NOTES` to test it rather than pretending some setting reaches it.
 - A pitch is let go before it is struck again: note-offs first, as in
   `sb_midi.lua`. At 100% gate a repeated note ends exactly where the next begins.
 
+## One window, two apps (0013)
+
+`sb_window.lua` is the window of Starting Blocks **and** of Notation, which
+carries a checked copy. It is edited here only. The app's own script hands it a
+name, a settings section and how to draw the preview; the comment at the top of
+`sb_window.lua` is the whole of the handover.
+
+- **A change to the window has to suit both apps.** Try it with Notation's
+  tests before it is merged: `python3 tools/sync_shared.py --ref BRANCH` there.
+- No roll and no page in `sb_window.lua`, and no `if` on which app it is. What
+  differs is handed over.
+- The two save the text size in different places (`textSizeKey`). It looks like
+  something to tidy and is not: people's settings are written both ways.
+- **A new file goes in four lists**: Provides, the README, `index.xml` when it
+  is pinned (`test_install.lua` checks those three), and Kalibre's
+  `engines.json` (nothing here can check that one).
+
 ## Finding your way down the window
 
 The three things done in order - **1 Key, 2 Scale Degree, 3 Building Block** -
@@ -296,6 +314,8 @@ tools/test.sh
 | `test_midi.lua` | The MIDI writer, read back by a parser that is not itself. |
 | `test_place.lua` | Inserting, exporting and auditioning, against a mocked REAPER. |
 | `test_ui.lua` | The real script against a mocked ReaImGui. |
+| `test_window.lua` | What an app hands `sb_window.lua`, with a made-up app that uses all of it. |
+| `test_install.lua` | Every file the script loads is in Provides, the README and `index.xml`. |
 | `test_look.lua` | The themes and the fades. |
 | `test_plugin.lua` | The real script as the plugin runs it, against only the calls the plugin provides. |
 

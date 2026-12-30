@@ -9,7 +9,8 @@ key. Pick a degree of it. Then pull in the block you want and keep going.
 
 | | |
 | --- | --- |
-| `reascripts/Starting Blocks.lua` | The script you run. The window, and getting blocks into the project. |
+| `reascripts/Starting Blocks.lua` | The script you run. Its name and its piano roll. |
+| `reascripts/sb_window.lua` | The window: every control, the settings, and getting blocks into the project. |
 | `reascripts/sb_engine.lua` | The music: keys, scales, chords, generators. No REAPER in it. |
 | `reascripts/sb_midi.lua` | Writing a block out as a standard MIDI file. |
 | `reascripts/sb_look.lua` | The themes, and the fades on the buttons. |
@@ -41,22 +42,23 @@ If you have no ReaPack, get it from [reapack.com](https://reapack.com), put the
 file it gives you in `UserPlugins` inside the resource path below, restart, and
 then do the above.
 
-**2. Put all five files in one folder under Scripts.**
+**2. Put all six files in one folder under Scripts.**
 
 Options -> Show REAPER resource path in explorer/finder, then into `Scripts/`.
-Make a folder and put these five in it together:
+Make a folder and put these six in it together:
 
 ```
 Scripts/Starting Blocks/
   Starting Blocks.lua
+  sb_window.lua
   sb_engine.lua
   sb_midi.lua
   sb_place.lua
   sb_look.lua
 ```
 
-They have to be in the same folder. `Starting Blocks.lua` loads the other four
-from wherever it is itself, so splitting them up stops it working.
+They have to be in the same folder. `Starting Blocks.lua` needs the other five
+beside it, so splitting them up stops it working.
 
 The resource path is `%APPDATA%\REAPER` on Windows,
 `~/Library/Application Support/REAPER` on macOS and `~/.config/REAPER` on Linux.
@@ -77,9 +79,11 @@ not been restarted since it was.
 
 **It errors on the line that loads ReaImGui.** Your ReaImGui is older than the
 version the script asks for. Either update it, or change `dofile(imgui_path)("0.9")`
-near the top of `Starting Blocks.lua` to the version you have.
+near the top of `sb_window.lua` to the version you have.
 
-**It cannot find `sb_engine.lua`.** The five files are not in the same folder.
+**It cannot find `sb_window.lua`, `sb_engine.lua` or another file.** The six files are
+not in the same folder. `sb_window.lua` is new in 2.10, so if you update by hand,
+copy all six again.
 
 **Audition makes no sound.** It plays through REAPER's virtual MIDI keyboard,
 so it needs a track that is record-armed with input monitoring on, holding an
