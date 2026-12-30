@@ -80,8 +80,11 @@ local function write(path, block)
   local num, den = M.timeSig()
   local f = io.open(path, "wb")
   if not f then return false end
-  f:write(M.midi.build(block.notes, block.beats, block.name, M.tempo(), num, den))
-  f:close()
+  -- A full disk may only show when the file is closed, so both are asked, and
+  -- half a file is not left behind.
+  local wrote  = f:write(M.midi.build(block.notes, block.beats, block.name, M.tempo(), num, den))
+  local closed = f:close()
+  if not (wrote and closed) then os.remove(path); return false end
   return true
 end
 
