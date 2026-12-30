@@ -107,6 +107,18 @@ removing a setting needs nothing else done to old saved state. Values come back
 through `tonumber(v) or v`, so a string setting is fine as long as it never
 looks like a number - `cat` and `lengthMode` are names, which never do.
 
+**A new setting goes in `SAVED` too.** The list is written by hand and leaving
+one out is silent: `lengthMode` was missing for months, so a block measured in
+bars came back measured in repeats. `test_ui.lua` compares the list with
+`E.newState()` now.
+
+**`seed` is a setting `newState` leaves out** (0012). The window sets it, so Random
+keeps its order until Shuffle. Noterator and Miderator run this engine without
+one and seed `math.random` themselves, so do not give it a default.
+
+**The metre is the project's, and is asked every frame.** `metreMoved` rebuilds
+the block when the time signature at the cursor is not the one it was built in.
+
 **One setting shown in many places beats one setting per place.** Straight,
 triplet and dotted is a single `rateMod` drawn on every panel, because a block
 is in one feel or the other and it is the same question wherever it is asked.
@@ -178,6 +190,11 @@ shrinks `E.MAX_NOTES` to test it rather than pretending some setting reaches it.
 - `MIDI_InsertNote`'s last argument is **noSort**. Pass true for each note in a
   batch, then call `MIDI_Sort` once.
 - A refusal has to close the undo block it opened.
+- `MIDI_InsertNote` returns whether the note went in. A block with a note
+  refused is taken away again (`Place.INSERT_FAILED`) rather than left in part.
+- `f:write` and `f:close` both report a full disk, and it may be only the second.
+- A pitch is let go before it is struck again: note-offs first, as in
+  `sb_midi.lua`. At 100% gate a repeated note ends exactly where the next begins.
 
 ## Finding your way down the window
 
@@ -278,6 +295,7 @@ tools/test.sh
 | `test_midi.lua` | The MIDI writer, read back by a parser that is not itself. |
 | `test_place.lua` | Inserting, exporting and auditioning, against a mocked REAPER. |
 | `test_ui.lua` | The real script against a mocked ReaImGui. |
+| `test_look.lua` | The themes and the fades. |
 | `test_plugin.lua` | The real script as the plugin runs it, against only the calls the plugin provides. |
 
 `tests/test_ui.lua` runs the real script against a mocked ReaImGui whose

@@ -8,7 +8,7 @@
 
 local M = {}
 
-M.OK, M.NO_TRACK, M.WRITE_FAILED, M.NOTHING = 0, 1, 2, 3
+M.OK, M.NO_TRACK, M.WRITE_FAILED, M.NOTHING, M.INSERT_FAILED = 0, 1, 2, 3, 4
 
 local SEP = package.config:sub(1, 1)
 
@@ -27,10 +27,15 @@ function M.timeSig(at)
   return num, den
 end
 
+-- Where the project is looking. Whatever shows a block reads the signature from
+-- here, so it is laid out and written down in the same metre it would be
+-- inserted into.
+function M.cursor() return reaper.GetCursorPosition() end
+
 -- A bar, in quarter notes, so the generators lay blocks out the way the
 -- project counts.
 function M.barBeats()
-  local num, den = M.timeSig(reaper.GetCursorPosition())
+  local num, den = M.timeSig(M.cursor())
   return num * 4 / den
 end
 
@@ -60,10 +65,19 @@ function M.insert(block, track, time)
   end
 
   local take = reaper.GetActiveTake(item)
-  for _, nt in ipairs(block.notes) do
+  local whole = take ~= nil
+  for _, nt in ipairs(whole and block.notes or {}) do
     local sp = reaper.MIDI_GetPPQPosFromProjQN(take, startQN + nt.start)
     local ep = reaper.MIDI_GetPPQPosFromProjQN(take, startQN + nt.start + nt.len)
-    reaper.MIDI_InsertNote(take, false, false, sp, ep, 0, nt.pitch, nt.vel, true)
+    whole = reaper.MIDI_InsertNote(take, false, false, sp, ep, 0, nt.pitch, nt.vel, true)
+    if not whole then break end
+  end
+  -- Part of a block is not the block: take the item away again and say so.
+  if not whole then
+    reaper.DeleteTrackMediaItem(track, item)
+    reaper.UpdateArrange()
+    reaper.Undo_EndBlock("Starting Blocks", -1)
+    return M.INSERT_FAILED
   end
   reaper.MIDI_Sort(take)
   reaper.GetSetMediaItemTakeInfo_String(take, "P_NAME", block.name, true)
@@ -110,8 +124,11 @@ function M.export(block)
   local num, den = M.timeSig(reaper.GetCursorPosition())
   local f = io.open(path, "wb")
   if not f then return M.WRITE_FAILED end
-  f:write(M.midi.build(block.notes, block.beats, block.name, M.tempo(), num, den))
-  f:close()
+  -- A full disk may only show when the file is closed, so both are asked, and
+  -- half a file is not left behind.
+  local wrote  = f:write(M.midi.build(block.notes, block.beats, block.name, M.tempo(), num, den))
+  local closed = f:close()
+  if not (wrote and closed) then os.remove(path); return M.WRITE_FAILED end
   return M.OK, path
 end
 
@@ -158,6 +175,15 @@ end
 
 function M.previewRunning() return preview.on end
 
+local function letGo(upTo)
+  for pitch, until_ in pairs(preview.sounding) do
+    if upTo >= until_ then
+      reaper.StuffMIDIMessage(0, 0x80, pitch, 0)
+      preview.sounding[pitch] = nil
+    end
+  end
+end
+
 -- Returns how far through the block the preview is, 0 to 1, or nil when it is
 -- not running. Called once per defer.
 function M.previewTick(now, loop)
@@ -167,18 +193,16 @@ function M.previewTick(now, loop)
 
   while preview.idx <= #preview.notes and preview.notes[preview.idx].start <= at do
     local n = preview.notes[preview.idx]
+    -- What ends by the time this note starts goes first, as in the MIDI file,
+    -- and so does the same pitch if it is somehow still down: at 100% gate a
+    -- repeated note ends exactly where the next begins.
+    letGo(n.start + 1e-9)
+    if preview.sounding[n.pitch] then reaper.StuffMIDIMessage(0, 0x80, n.pitch, 0) end
     reaper.StuffMIDIMessage(0, 0x90, n.pitch, n.vel)
-    preview.sounding[n.pitch] = math.max(preview.sounding[n.pitch] or 0,
-                                         n.start + n.len)
+    preview.sounding[n.pitch] = n.start + n.len
     preview.idx = preview.idx + 1
   end
-
-  for pitch, until_ in pairs(preview.sounding) do
-    if at >= until_ then
-      reaper.StuffMIDIMessage(0, 0x80, pitch, 0)
-      preview.sounding[pitch] = nil
-    end
-  end
+  letGo(at)
 
   if at >= preview.beats then
     if loop then

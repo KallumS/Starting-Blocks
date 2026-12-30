@@ -28,13 +28,17 @@ end
 -- The mock
 ------------------------------------------------------------------------------
 
-local tmpdir = "/tmp/starting-blocks-place-test"
-os.execute('rm -rf "' .. tmpdir .. '" && mkdir -p "' .. tmpdir .. '"')
+-- A folder of this run's own, so two runs at once (both repositories, or main
+-- and plugin) cannot empty each other's.
+local tmpdir = os.tmpname()
+os.remove(tmpdir)
+os.execute('mkdir -p "' .. tmpdir .. '"')
 
 local items, stuffed = {}, {}
 local cursor, tempo, tsNum, tsDen = 0, 120, 4, 4
 local selected = "selected"
 local undoDepth, undoNames = 0, {}
+local refuseNote, noTake = nil, false     -- the nth note refused, or no take
 
 reaper = {
   Master_GetTempo = function() return tempo end,
@@ -54,11 +58,21 @@ reaper = {
     items[#items + 1] = item
     return item
   end,
-  GetActiveTake = function(i) return i.take end,
+  GetActiveTake = function(i) if not noTake then return i.take end end,
+  -- boolean reaper.DeleteTrackMediaItem(MediaTrack tr, MediaItem it)
+  DeleteTrackMediaItem = function(track, item)
+    for i, it in ipairs(items) do
+      if it == item and it.track == track then table.remove(items, i); return true end
+    end
+    return false
+  end,
   MIDI_GetPPQPosFromProjQN = function(_, qn) return qn * 960 end,
+  -- boolean reaper.MIDI_InsertNote(...): false when the note did not go in.
   MIDI_InsertNote = function(take, sel, muted, sp, ep, ch, pitch, vel, noSort)
+    if refuseNote == #take.notes + 1 then return false end
     take.notes[#take.notes + 1] =
       { sp = sp, ep = ep, ch = ch, pitch = pitch, vel = vel, noSort = noSort }
+    return true
   end,
   MIDI_Sort = function(take) take.sorted = true end,
   GetSetMediaItemTakeInfo_String = function(take, k, v)
@@ -151,6 +165,21 @@ do
   -- A refusal from REAPER has to close the undo block it opened.
   eq(Place.insert(block, "refuses"), Place.NO_TRACK, "a refused item is reported")
   eq(undoDepth, 0, "and does not leave an undo block open")
+
+  -- A note REAPER will not take means the block is not what was asked for, so
+  -- it says so and leaves nothing half-made behind.
+  items, refuseNote = {}, 2
+  eq(Place.insert(block), Place.INSERT_FAILED, "a refused note is reported")
+  ok(Place.INSERT_FAILED ~= nil and Place.INSERT_FAILED ~= Place.OK, "as a failure of its own")
+  eq(#items, 0, "and the part-filled item is taken away")
+  eq(undoDepth, 0, "with the undo block closed")
+  refuseNote, noTake = nil, true
+  local ran, status = pcall(Place.insert, block)
+  ok(ran, "an item with no take does not raise")
+  eq(status, Place.INSERT_FAILED, "but is reported")
+  eq(#items, 0, "and taken away too")
+  eq(undoDepth, 0, "with the undo block closed again")
+  noTake, undoDepth = false, 0
 end
 
 ------------------------------------------------------------------------------
@@ -178,6 +207,25 @@ do
 
   eq(Place.export({ notes = {}, beats = 4, name = "empty" }), Place.NOTHING,
      "an empty block is not written")
+
+  -- A full disk shows up in what write() or close() returns, and not always in
+  -- the first of them: the bytes are buffered until the file is closed.
+  local realOpen, realRemove = io.open, os.remove
+  for _, breaks in ipairs({ "write", "close" }) do
+    local removed
+    io.open = function(p, mode)
+      if mode ~= "wb" then return realOpen(p, mode) end
+      return {
+        write = function(self) if breaks == "write" then return nil, "No space left" end return self end,
+        close = function() if breaks == "close" then return nil, "No space left" end return true end,
+      }
+    end
+    os.remove = function(p) removed = p; return true end
+    local st = Place.export(block)
+    io.open, os.remove = realOpen, realRemove
+    eq(st, Place.WRITE_FAILED, "an export whose " .. breaks .. "() fails says so")
+    ok(removed and removed:match("%.mid$"), "and does not leave half a file")
+  end
 end
 
 ------------------------------------------------------------------------------
@@ -239,9 +287,41 @@ do
   end
   eq(held, 0, "including across the loop point")
 
+  -- The same pitch again straight after itself, with no gap: at 100% gate one
+  -- note ends exactly where the next begins. Each has to be let go before it
+  -- is struck again, or the instrument is owed a note-off it never gets.
+  local rep = E.newState()
+  rep.gate = 100
+  for i, r in ipairs(E.RATES) do if r.name == "1/4" then rep.chop = i end end
+  local chops = E.generate(rep)
+  for _, wake in ipairs({ 1 / 30, 0.7 }) do       -- on time, and a slow wake-up
+    stuffed = {}
+    Place.previewStart(chops, 120, 0)
+    local clock = 0
+    while Place.previewRunning() and clock < 30 do
+      Place.previewTick(clock, false)
+      clock = clock + wake
+    end
+    local ons, offs, down, twice = 0, 0, {}, false
+    for _, m in ipairs(stuffed) do
+      if m.a == 0x90 then
+        ons = ons + 1
+        if down[m.b] then twice = true end
+        down[m.b] = true
+      elseif m.a == 0x80 then
+        offs = offs + 1
+        down[m.b] = nil
+      end
+    end
+    eq(ons, #chops.notes, "every repeated note is struck")
+    eq(offs, ons, "and every one of them is let go")
+    ok(not twice, "none struck again while it is still down")
+  end
+
   eq(Place.previewStart({ notes = {}, beats = 4 }, 120, 0), false,
      "there is nothing to audition in an empty block")
 end
 
+os.execute('rm -rf "' .. tmpdir .. '"')
 io.write(("%d checks, %d failure%s\n"):format(checks, failures, failures == 1 and "" or "s"))
 os.exit(failures == 0 and 0 or 1)
