@@ -9,15 +9,17 @@ else RUN="python3 tools/run_lua.py"
 fi
 
 fail=0
-for suite in tests/test_engine.lua tests/test_midi.lua tests/test_place.lua tests/test_ui.lua tests/test_look.lua tests/test_plugin.lua; do
+for suite in tests/test_engine.lua tests/test_midi.lua tests/test_place.lua tests/test_window.lua tests/test_ui.lua tests/test_look.lua tests/test_install.lua tests/test_plugin.lua; do
   [ -f "$suite" ] || continue
   printf '%-26s ' "$(basename "$suite")"
   if ! $RUN "$suite"; then fail=1; fi
 done
 
 printf '%-26s ' "docs/BLOCKS.md"
-$RUN tools/blocks_md.lua > /tmp/blocks_check.md
-if cmp -s /tmp/blocks_check.md docs/BLOCKS.md; then
+blocks=$(mktemp)
+trap 'rm -f "$blocks"' EXIT
+$RUN tools/blocks_md.lua > "$blocks"
+if cmp -s "$blocks" docs/BLOCKS.md; then
   echo "up to date"
 else
   echo "STALE - run: $RUN tools/blocks_md.lua > docs/BLOCKS.md"

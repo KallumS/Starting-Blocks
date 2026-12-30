@@ -9,9 +9,11 @@ key. Pick a degree of it. Then pull in the block you want and keep going.
 
 | | |
 | --- | --- |
-| `reascripts/Starting Blocks.lua` | The script you run. The window, and getting blocks into the project. |
+| `reascripts/Starting Blocks.lua` | The script you run. Its name and its piano roll. |
+| `reascripts/sb_window.lua` | The window: every control, the settings, and getting blocks into the project. |
 | `reascripts/sb_engine.lua` | The music: keys, scales, chords, generators. No REAPER in it. |
 | `reascripts/sb_midi.lua` | Writing a block out as a standard MIDI file. |
+| `reascripts/sb_look.lua` | The themes, and the fades on the buttons. |
 | `reascripts/sb_place.lua` | Everything that touches REAPER: inserting, exporting, auditioning. |
 | `docs/BLOCKS.md` | Every block it can make. Generated from the engine. |
 | `docs/COLOUR.md` | The colour scheme, for reference and for reuse. |
@@ -26,8 +28,7 @@ notes. F# major spells its seventh E#, here as there.
 **With ReaPack** (easiest, and it keeps it up to date): Extensions ->
 ReaPack -> Import repositories, paste
 `https://raw.githubusercontent.com/KallumS/Starting-Blocks/main/index.xml`,
-then Browse packages, find Starting Blocks and Install. You still need ReaImGui (step 1 below). That link only works
-once this has been merged into the main branch.
+then Browse packages, find Starting Blocks and Install. You still need ReaImGui (step 1 below).
 
 **By hand:**
 
@@ -41,21 +42,23 @@ If you have no ReaPack, get it from [reapack.com](https://reapack.com), put the
 file it gives you in `UserPlugins` inside the resource path below, restart, and
 then do the above.
 
-**2. Put all four files in one folder under Scripts.**
+**2. Put all six files in one folder under Scripts.**
 
 Options -> Show REAPER resource path in explorer/finder, then into `Scripts/`.
-Make a folder and put these four in it together:
+Make a folder and put these six in it together:
 
 ```
 Scripts/Starting Blocks/
   Starting Blocks.lua
+  sb_window.lua
   sb_engine.lua
   sb_midi.lua
   sb_place.lua
+  sb_look.lua
 ```
 
-They have to be in the same folder. `Starting Blocks.lua` loads the other three
-from wherever it is itself, so splitting them up stops it working.
+They have to be in the same folder. `Starting Blocks.lua` needs the other five
+beside it, so splitting them up stops it working.
 
 The resource path is `%APPDATA%\REAPER` on Windows,
 `~/Library/Application Support/REAPER` on macOS and `~/.config/REAPER` on Linux.
@@ -76,9 +79,11 @@ not been restarted since it was.
 
 **It errors on the line that loads ReaImGui.** Your ReaImGui is older than the
 version the script asks for. Either update it, or change `dofile(imgui_path)("0.9")`
-near the top of `Starting Blocks.lua` to the version you have.
+near the top of `sb_window.lua` to the version you have.
 
-**It cannot find `sb_engine.lua`.** The four files are not in the same folder.
+**It cannot find `sb_window.lua`, `sb_engine.lua` or another file.** The six files are
+not in the same folder. `sb_window.lua` is new in 2.10, so if you update by hand,
+copy all six again.
 
 **Audition makes no sound.** It plays through REAPER's virtual MIDI keyboard,
 so it needs a track that is record-armed with input monitoring on, holding an
@@ -122,6 +127,17 @@ Every block can be **straight, triplet or dotted**, and starts straight. It is
 one setting shown on every panel, and it applies to whatever that panel reads
 as a rate: the chord's chop, the step an arpeggio walks in. A block that is not
 straight says so in its name.
+
+**Random** deals the notes of an arpeggio or a run in an order of its own. The
+order stays as it is while you change anything else, and when you open the
+window again; **Shuffle**, beside it, deals another.
+
+MIDI has 128 pitches, 0 to 127. A block that climbs past the top, such as four
+octaves with Octave at +3, keeps the notes that fit, and the line under the
+preview says how many are left out.
+
+A bar is as long as the project's time signature says at the edit cursor. When
+that changes, the block on screen changes with it.
 
 Everything leaves at velocity 100. Shaping a block's dynamics is a job for the
 MIDI editor once it is in the project, not for a slider on every panel here.
@@ -208,6 +224,7 @@ tools/test.sh
 | `tests/test_midi.lua` | The MIDI writer, read back by a parser that is not itself. |
 | `tests/test_place.lua` | Inserting, exporting and auditioning, against a mocked REAPER. |
 | `tests/test_ui.lua` | Runs the real script headlessly against a mocked ReaImGui, clicking every control in every panel. |
+| `tests/test_look.lua` | The themes and the fades: every theme's colours, and how far they are apart. |
 
 This is the part that changed most when the plugin became a script. As a JSFX
 the engine was EEL2, which only runs inside REAPER, so what a converging
