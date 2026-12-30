@@ -15,18 +15,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
       - run: tools/test.sh
 
   mac:
     needs: test
-    runs-on: macos-14
+    runs-on: macos-26
     env:
       NAME: "Starting Blocks"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: plugin/deps
           key: sb-deps-${{ hashFiles('plugin/build.sh') }}
@@ -86,7 +86,7 @@ jobs:
           cp -R "plugin/out/$NAME.vst3" "plugin/out/$NAME.clap" dist/"$NAME"/
           cp plugin/INSTALL.txt dist/"$NAME"/
           (cd dist && ditto -c -k --keepParent "$NAME" "$(echo "$NAME" | tr ' ' '-')-macOS.zip")
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Starting-Blocks-macOS
           path: dist/*.zip
