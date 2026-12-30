@@ -913,5 +913,78 @@ end
 
 eq(#E.DIRECTIONS, 7, "seven directions")
 
+------------------------------------------------------------------------------
+-- Random keeps its order until it is asked for another
+------------------------------------------------------------------------------
+
+do
+  local st = inKey("C", "Major", { cat = "Run", octaves = 2 })
+  st.runDir = indexOf(E.DIRECTIONS, "Random")
+
+  -- Noterator and Miderator set no seed and seed math.random themselves, to
+  -- deal a new set of results each time. That has to go on working.
+  eq(st.seed, nil, "a new state has no seed of its own")
+  E.clampState(st)
+  eq(st.seed, nil, "and is not given one")
+  local function dealt(n) math.randomseed(n); return pitches(E.generate(st)) end
+  eqList(dealt(5), dealt(5), "without a seed, math.random's own seed decides the order")
+  ok(table.concat(dealt(5), " ") ~= table.concat(dealt(6), " "), "and another gives another")
+
+  st.seed = 1
+  local first = pitches(E.generate(st))
+  eqList(pitches(E.generate(st)), first, "the same settings give the same order")
+  math.random(); math.random()
+  eqList(pitches(E.generate(st)), first, "whatever else has asked for a random number")
+  st.gate = 50
+  eqList(pitches(E.generate(st)), first, "and a setting that is not the order leaves it alone")
+
+  E.shuffle(st)
+  local second = pitches(E.generate(st))
+  ok(table.concat(second, " ") ~= table.concat(first, " "), "Shuffle gives another order")
+  local a, b = pitches(E.generate(st)), first
+  table.sort(a); b = { table.unpack(first) }; table.sort(b)
+  eqList(a, b, "of the same notes")
+
+  -- Three notes have six orders, so a plain new seed would often look like a
+  -- button that did nothing.
+  local tri = inKey("C", "Major", { cat = "Arpeggio" })
+  tri.pattern = indexOf(E.DIRECTIONS, "Random")
+  local stuck, orders = 0, {}
+  local was = table.concat(pitches(E.generate(tri)), " ")
+  for _ = 1, 60 do
+    E.shuffle(tri)
+    local now = table.concat(pitches(E.generate(tri)), " ")
+    if now == was then stuck = stuck + 1 end
+    orders[now] = true
+    was = now
+  end
+  eq(stuck, 0, "every press of Shuffle changes a triad's order")
+  local n = 0
+  for _ in pairs(orders) do n = n + 1 end
+  eq(n, 6, "and all six orders of a triad turn up")
+
+  for _, bad in ipairs({ "junk", -4, 0, 1e300, 2.5 }) do
+    st.seed = bad
+    E.clampState(st)
+    ok(st.seed >= 1 and st.seed <= 2147483646 and st.seed % 1 == 0,
+       "a saved seed of " .. tostring(bad) .. " comes back usable")
+    ok(pcall(E.generate, st), "and a block can be made from it")
+  end
+end
+
+------------------------------------------------------------------------------
+-- Notes MIDI has no number for
+------------------------------------------------------------------------------
+
+do
+  local st = inKey("C", "Major", { cat = "Run", octaves = 4, oct = 3 })
+  local r = E.generate(st)
+  eq(#r.notes, 19, "a run that climbs past 127 keeps the notes that fit")
+  eq(r.outside, E.passLength(st) - 19, "and says how many did not")
+  eq(r.truncated, false, "which is not the same as too many notes")
+  st.octaves, st.oct = 1, 0
+  eq(E.generate(st).outside, 0, "a block that fits leaves nothing out")
+end
+
 io.write(("%d checks, %d failure%s\n"):format(checks, failures, failures == 1 and "" or "s"))
 os.exit(failures == 0 and 0 or 1)

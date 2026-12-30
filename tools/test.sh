@@ -16,8 +16,10 @@ for suite in tests/test_engine.lua tests/test_midi.lua tests/test_place.lua test
 done
 
 printf '%-26s ' "docs/BLOCKS.md"
-$RUN tools/blocks_md.lua > /tmp/blocks_check.md
-if cmp -s /tmp/blocks_check.md docs/BLOCKS.md; then
+blocks=$(mktemp)
+trap 'rm -f "$blocks"' EXIT
+$RUN tools/blocks_md.lua > "$blocks"
+if cmp -s "$blocks" docs/BLOCKS.md; then
   echo "up to date"
 else
   echo "STALE - run: $RUN tools/blocks_md.lua > docs/BLOCKS.md"

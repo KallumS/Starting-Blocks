@@ -13,9 +13,10 @@ def main(path, argv):
     arg[0] = path
     for i, a in enumerate(argv, 1):
         arg[i] = a
-    code = open(path, encoding="utf-8").read()
     try:
-        L.execute(code)
+        # dofile rather than execute, so the script knows its own file name as
+        # it does under lua: test_look.lua finds the repository from it.
+        L.globals().dofile(path)
     except lupa.LuaError as e:
         msg = str(e)
         # os.exit inside the script surfaces here; a clean exit is not a failure
