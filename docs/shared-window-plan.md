@@ -1,8 +1,8 @@
 # Stage 4: one window
 
-Approved 2026-12-30, to be built once the open pull requests are merged and
-tried in REAPER. Nothing here is built yet. It fills in stage 4 of
-[`shared-code-plan.md`](shared-code-plan.md).
+Approved and built 2026-12-30, in Starting Blocks 2.10 and Notation 1.7. Kalibre
+does not have it yet. This is the plan as it was agreed; decision 0013 says what
+stands. It fills in stage 4 of [`shared-code-plan.md`](shared-code-plan.md).
 
 ## The recommendation
 
