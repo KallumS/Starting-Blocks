@@ -5,7 +5,8 @@ another project. A dark cool-grey ground, a light grey for the controls raised
 off it, and one yellow for whatever is switched on.
 
 Unlike `BLOCKS.md`, this file is **not generated** - it is a reference, kept by
-hand. If you change a colour in `reascripts/Starting Blocks.lua`, change it here
+hand. If you change a colour in `reascripts/sb_window.lua` (or the
+roll's, in `reascripts/Starting Blocks.lua`), change it here
 too.
 
 ## The four that carry it

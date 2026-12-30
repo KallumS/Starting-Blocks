@@ -56,6 +56,15 @@
         <source file="sb_place.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/09de3923b4ab402a4895ce5b62ac772507d1f917/reascripts/sb_place.lua</source>
         <source file="sb_look.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/09de3923b4ab402a4895ce5b62ac772507d1f917/reascripts/sb_look.lua</source>
       </version>
+      <version name="2.10" author="kallums" time="2026-12-30T19:37:54Z">
+        <changelog><![CDATA[Fixes. A block measured in Bars stays in Bars when you reopen the window. The block changes when the time signature at the cursor does. Audition plays every repeated note at full gate. Random keeps its order until you press Shuffle. The window says when notes fall outside MIDI's range, and when an insert or export did not work. The window is now in a file of its own, sb_window.lua, shared with Starting Blocks Notation; it looks and works the same.]]></changelog>
+        <source main="main" file="Starting Blocks.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/1cfcc8bd4a1477b553bc5198b77f4fd9378290a9/reascripts/Starting%20Blocks.lua</source>
+        <source file="sb_window.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/1cfcc8bd4a1477b553bc5198b77f4fd9378290a9/reascripts/sb_window.lua</source>
+        <source file="sb_engine.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/1cfcc8bd4a1477b553bc5198b77f4fd9378290a9/reascripts/sb_engine.lua</source>
+        <source file="sb_midi.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/1cfcc8bd4a1477b553bc5198b77f4fd9378290a9/reascripts/sb_midi.lua</source>
+        <source file="sb_place.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/1cfcc8bd4a1477b553bc5198b77f4fd9378290a9/reascripts/sb_place.lua</source>
+        <source file="sb_look.lua">https://raw.githubusercontent.com/KallumS/Starting-Blocks/1cfcc8bd4a1477b553bc5198b77f4fd9378290a9/reascripts/sb_look.lua</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard Starting Blocks\par
 A catalogue of the smallest useful pieces of music - chords, arpeggios, runs, melodic steps, leaps and held notes - that you pick by key, scale and scale degree and drop into a REAPER project.\par
