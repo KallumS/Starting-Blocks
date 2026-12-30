@@ -379,8 +379,11 @@ end })
 -- A REAPER that records instead of doing
 ------------------------------------------------------------------------------
 
-local tmpdir = "/tmp/starting-blocks-ui-test"
-os.execute('rm -rf "' .. tmpdir .. '" && mkdir -p "' .. tmpdir .. '"')
+-- A folder of this run's own, so two runs at once (both repositories, or main
+-- and plugin) cannot empty each other's.
+local tmpdir = os.tmpname()
+os.remove(tmpdir)
+os.execute('mkdir -p "' .. tmpdir .. '"')
 
 -- The script loads ReaImGui by dofile-ing a shim; give it one that hands over
 -- the mock.
@@ -393,6 +396,7 @@ _G.__MOCK_IMGUI = ImGui
 
 local deferred, items, stuffed, extstate = nil, {}, {}, {}
 local now = 1000.0
+local tsNum, tsDen, refuseNotes = 4, 4, false
 
 reaper = {
   ImGui_GetBuiltinPath = function() return shimDir end,
@@ -415,7 +419,7 @@ reaper = {
   SetExtState = function(s, k, v) extstate[s .. ":" .. k] = v end,
 
   Master_GetTempo = function() return 120 end,
-  TimeMap_GetTimeSigAtTime = function() return 4, 4, 120 end,
+  TimeMap_GetTimeSigAtTime = function() return tsNum, tsDen, 120 end,
   GetCursorPosition = function() return 0 end,
   TimeMap2_timeToQN = function(_, t) return t * 2 end,
   TimeMap2_QNToTime = function(_, qn) return qn / 2 end,
@@ -432,7 +436,9 @@ reaper = {
   MIDI_GetPPQPosFromProjQN = function(_, qn) return qn * 960 end,
   MIDI_InsertNote = function(take, _, _, sp, ep, ch, pitch, vel)
     take.notes[#take.notes + 1] = { sp = sp, ep = ep, pitch = pitch, vel = vel }
+    return not refuseNotes
   end,
+  DeleteTrackMediaItem = function() items[#items] = nil; return true end,
   MIDI_Sort = function() end,
   GetSetMediaItemTakeInfo_String = function(take, k, v) if k == "P_NAME" then take.name = v end end,
   UpdateArrange = function() end,
@@ -796,6 +802,116 @@ do
   reaper.atexitHandler()
   ok(extstate["StartingBlocks:state"]:match("cat=Melody"),
      "on the block it was left on, not the default")
+end
+
+------------------------------------------------------------------------------
+-- What closing and reopening must not change: the block itself
+------------------------------------------------------------------------------
+
+-- "6 notes, 3.00 beats", from under the preview.
+local function blockLine()
+  imgui.texts = {}
+  frame()
+  for _, s in ipairs(imgui.texts) do
+    if s:match("^%d+ notes, ") then return s end
+  end
+end
+local function reopen()
+  reaper.atexitHandler()
+  deferred = nil
+  dofile(SCRIPT)
+end
+local function labels(want)
+  frame()
+  local n = 0
+  for _, l in ipairs(imgui.buttons) do if l == want then n = n + 1 end end
+  return n
+end
+
+do
+  extstate["StartingBlocks:state"] = ""
+  dofile(SCRIPT)
+  tsNum, tsDen = 3, 4
+  clickLabel("Arpeggio"); clickLabel("Bars")
+  local before = blockLine()
+  ok(before and before:match("^6 notes, 3%.00 beats"), "a one-bar arpeggio in 3/4 is six notes: " .. tostring(before))
+  reopen()
+  eq(blockLine(), before, "and still is when the window is opened again")
+
+  -- Every setting the engine has is saved, bar the one the project decides.
+  -- The list is written by hand, and leaving a setting out of it is silent.
+  reaper.atexitHandler()
+  for k in pairs(E.newState()) do
+    if k ~= "barBeats" then
+      ok((";" .. extstate["StartingBlocks:state"]):find(";" .. k .. "=", 1, true), k .. " is saved")
+    end
+  end
+end
+
+------------------------------------------------------------------------------
+-- The project's time signature, changed with the window open
+------------------------------------------------------------------------------
+
+do
+  tsNum, tsDen = 4, 4
+  clickLabel("Chord")
+  ok(blockLine():match("4%.00 beats"), "a one-bar chord in 4/4 is four beats")
+  tsNum, tsDen = 3, 4
+  ok(blockLine():match("3%.00 beats"), "and three as soon as the project is in 3/4")
+  items = {}
+  clickLabel("Insert at Cursor")
+  eq((items[1].fin - items[1].pos) * 2, 3, "which is what goes into the project")
+  tsNum, tsDen = 4, 4
+  frame()
+end
+
+------------------------------------------------------------------------------
+-- Shuffle, and only where there is something to shuffle
+------------------------------------------------------------------------------
+
+do
+  clickLabel("Run"); clickLabel("Up")
+  eq(labels("Shuffle"), 0, "no Shuffle on a run that goes up")
+  clickLabel("Random")
+  eq(labels("Shuffle"), 1, "one once it is Random")
+  local seed = function()
+    reaper.atexitHandler()
+    return extstate["StartingBlocks:state"]:match("seed=(%d+)")
+  end
+  local was = seed()
+  clickLabel("Shuffle"); frame()
+  local is = seed()
+  ok(was and is and was ~= is, "pressing it changes the order that is saved")
+  reopen(); frame()
+  eq(seed(), is, "and reopening keeps it")
+  clickLabel("Arpeggio"); clickLabel("Random")
+  eq(labels("Shuffle"), 1, "an arpeggio has it too")
+  clickLabel("Up"); clickLabel("Run"); clickLabel("Up")
+end
+
+------------------------------------------------------------------------------
+-- What went wrong is said on screen
+------------------------------------------------------------------------------
+
+do
+  local function onScreen(words)
+    imgui.texts = {}
+    frame()
+    for _, s in ipairs(imgui.texts) do if s:find(words, 1, true) then return true end end
+    return false
+  end
+  ok(not onScreen("outside MIDI’s range"), "a block that fits has no warning")
+  reaper.atexitHandler()
+  extstate["StartingBlocks:state"] = "cat=Run;octaves=4;oct=3"
+  deferred = nil; dofile(SCRIPT)
+  ok(onScreen("10 notes are outside MIDI’s range"), "a run past the top of MIDI says how much is missing")
+
+  extstate["StartingBlocks:state"] = ""
+  deferred = nil; dofile(SCRIPT)
+  refuseNotes = true
+  clickLabel("Insert at Cursor")
+  refuseNotes = false
+  ok(onScreen("couldn’t be inserted"), "an insert REAPER refused says so, and does not blame the track")
 end
 
 ------------------------------------------------------------------------------
@@ -1169,5 +1285,6 @@ do
   })
 end
 
+os.execute('rm -rf "' .. tmpdir .. '"')
 io.write(("%d checks, %d failure%s\n"):format(checks, failures, failures == 1 and "" or "s"))
 os.exit(failures == 0 and 0 or 1)

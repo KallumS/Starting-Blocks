@@ -218,8 +218,9 @@ The chord from the Chord tab, one note at a time.
 order and then walks them: Up, Down, Up/Down, Down/Up, Random, Converge, Diverge.
 
 `Random` is a shuffle rather than free picks, so every tone gets its turn
-before any of them repeats. `Converge` works inwards from the outside,
-`Diverge` outwards from the middle.
+before any of them repeats. The order stays as it is, through other changes
+and when the window is opened again, until **Shuffle** deals another.
+`Converge` works inwards from the outside, `Diverge` outwards from the middle.
 
 **Length** is measured one of two ways, and you pick which.
 
