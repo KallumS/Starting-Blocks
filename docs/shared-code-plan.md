@@ -1,7 +1,8 @@
 # One source for the shared code: a plan
 
-Draft, 2026-12-30. Nothing here is built. If it is agreed, each stage gets its
-own pull request and stage 1 gets a decision record in both repositories.
+Agreed 2026-12-30, and stages 1 to 4 were done the same day. Stage 5 is not
+begun. This is the plan as it was written; the decision records say what stands:
+0013 here, and 0022 and 0023 in Notation.
 
 ## The recommendation
 
