@@ -28,7 +28,7 @@ the add-on), because the device runs on Max 9's JavaScript engine (`[v8ui]`).
 | The middle | The engine's settings: Block, Chords, Inversion, Rate and the rest. Only the ones that apply are shown. Click the right of a value for the next, the left for the one before, or drag up and down. |
 | The list | One block per degree of the key. Click one to hear it on the track's instrument. |
 | **Play** | Plays the chosen block again, or stops it. |
-| **Insert** | Puts the chosen block where the button beside it says: **New Clip** (the first free slot on this track, from the selected scene down), **Arrangement** (at the insert marker; Live 12.2 or later) or **This Clip** (in place of the notes of the clip open in Detail View). One undo step. |
+| **Insert** | Puts the chosen block where the button beside it says: **New Clip** (the first free slot on this track, from the selected scene down), **Arrangement** (at the insert marker; Live 12.2 or later) or **This Clip** (in place of the notes in the loop of the clip open in Detail View). One undo step. **This Clip** leaves muted notes and notes outside the loop as they are. If Live refuses any part of an insert, all of it is taken back and the status line says so. |
 
 The settings and the key are saved with the Live set.
 
