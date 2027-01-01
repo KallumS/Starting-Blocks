@@ -1,8 +1,8 @@
 # One source for the shared code: a plan
 
-Agreed 2026-12-30, and stages 1 to 4 were done the same day. Stage 5 is not
-begun. This is the plan as it was written; the decision records say what stands:
-0013 here, and 0022 and 0023 in Notation.
+Agreed 2026-12-30, and stages 1 to 4 were done the same day; stage 5 on
+2027-01-01, so all of it is done. This is the plan as it was written; the
+decision records say what stands: 0013 here, and 0022 and 0023 in Notation.
 
 ## The recommendation
 
