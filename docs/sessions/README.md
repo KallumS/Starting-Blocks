@@ -21,3 +21,5 @@ happened on a given day, read these.
 | [2026-12-22](2026-12-22.md) | The window in eleven themes, what changes fades, and no bar under a chosen button, brought from Kalibre. |
 | [2026-12-28](2026-12-28.md) | Kalibre's twenty themes: ten new, the earlier ones further apart, Porcelain gone. |
 | [2026-12-30](2026-12-30.md) | Bugs an outside review found: lost settings, metre, note-offs, and Shuffle. |
+| [2027-01-01](2027-01-01.md) | The last stage of the shared code: Noterator and Miderator take the engine from here, and have Shuffle. What is left. |
+| [2027-01-01, the chat](2027-01-01-chat-history.md) | The conversation from the review's findings to the end of the plan, in full. |
