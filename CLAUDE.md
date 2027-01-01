@@ -116,7 +116,9 @@ bars came back measured in repeats. `test_ui.lua` compares the list with
 
 **`seed` is a setting `newState` leaves out** (0012). The window sets it, so Random
 keeps its order until Shuffle. Noterator and Miderator run this engine without
-one and seed `math.random` themselves, so do not give it a default.
+one and seed `math.random` themselves, so do not give it a default. Both copy the
+engine from here (their `tools/sync_engines.sh`, Noterator first); after a change
+to it, run their `tools/try_generators.lua`, which checks this.
 
 **The metre is the project's, and is asked every frame.** `metreMoved` rebuilds
 the block when the time signature at the cursor is not the one it was built in.
